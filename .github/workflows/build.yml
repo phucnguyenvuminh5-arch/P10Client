@@ -1,0 +1,25 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          unzip -q raidbase-source.zip
+          cd raidbase
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew build -Pedition=${{ matrix.edition }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raidbase-${{ matrix.edition }}
+          path: raidbase/build/libs/*.jar
